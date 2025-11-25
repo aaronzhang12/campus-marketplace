@@ -14,47 +14,81 @@ type Listing = {
   sellerPhotoURL?: string | null;
 };
 
+type ChatPreview = {
+  text?: string;
+  fromMe?: boolean;
+  updatedAt?: number;
+};
+
 export default function ListingCard({
   listing,
   onOpenChat,
-}: { listing: Listing; onOpenChat?: () => void }) {
+  chatPreview,
+}: { listing: Listing; onOpenChat?: () => void; chatPreview?: ChatPreview }) {
   const cover = listing.photos?.[0];
   const isOwner = auth.currentUser?.uid && listing.sellerUid === auth.currentUser.uid;
 
   return (
-    <div className="card">
-      {cover ? <img src={cover} alt={listing.title} className="thumb" /> : <div className="thumb" />}
-
-      {/* title + price */}
-      <div className="row" style={{ justifyContent: "space-between" }}>
-        <div className="title">{listing.title}</div>
-        <div className="price">${listing.price}</div>
+    <div className="card listing-card">
+      <div className="thumb-shell">
+        {cover ? <img src={cover} alt={listing.title} className="thumb" /> : <div className="thumb" />}
+        <div className="price-badge">${listing.price}</div>
       </div>
 
-      {/* seller row */}
+      <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
+        <div className="title">{listing.title}</div>
+        {isOwner && <div className="pill neutral">Mine</div>}
+      </div>
+
       <div className="row" style={{ alignItems: "center" }}>
         {listing.sellerPhotoURL ? (
-          <img src={listing.sellerPhotoURL} alt="" width={24} height={24}
-               style={{ borderRadius: 999, objectFit: "cover" }} />
+          <img
+            src={listing.sellerPhotoURL}
+            alt=""
+            width={28}
+            height={28}
+            style={{ borderRadius: 999, objectFit: "cover" }}
+          />
         ) : (
-          <div style={{
-            width: 24, height: 24, borderRadius: 999, background: "#e5e7eb"
-          }} />
+          <div
+            style={{
+              width: 28,
+              height: 28,
+              borderRadius: 999,
+              background: "#e5e7eb",
+            }}
+          />
         )}
-        <span style={{ fontSize: 13 }}>
-          {isOwner ? "Me" : (listing.sellerDisplayName || "Unknown")}
-        </span>
+        <span style={{ fontSize: 13 }}>{isOwner ? "You" : listing.sellerDisplayName || "Unknown"}</span>
       </div>
 
-      {/* description snippet */}
-      <p className="desc clamp-3">{listing.description}</p>
+      <p className="desc clamp-3 listing-desc">{listing.description}</p>
 
-      <div className="tags">
-        {listing.tags?.map((t) => <span className="tag" key={t}>{t}</span>)}
+      <div className="tags listing-tags">
+        {listing.tags?.map((t) => (
+          <span className="tag" key={t}>
+            {t}
+          </span>
+        ))}
       </div>
 
-      <div className="row">
-        <button className="button secondary" onClick={onOpenChat}>Message Seller</button>
+      {chatPreview && chatPreview.text && (
+        <div className="chat-preview-card">
+          <div className="chat-dot" />
+          <div>
+            <div className="label">Recent chat</div>
+            <div className="chat-preview-text">
+              {chatPreview.fromMe ? "You: " : ""}
+              {chatPreview.text}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="row card-actions">
+        <button className="button" onClick={onOpenChat}>
+          Open chat
+        </button>
         {isOwner && (
           <button
             className="button secondary"
